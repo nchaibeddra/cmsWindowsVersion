@@ -1,3 +1,0 @@
-# Fichier .htaccess pour application Node.js sur cPanel/o2switch
-# Généralement, ce fichier n'est pas nécessaire car cPanel gère le routage automatiquement
-# Si vous rencontrez des problèmes, vous pouvez supprimer ce fichier
