@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modification de contenu - Administration</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .section h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .form-group textarea {
+            height: 100px;
+        }
+        .image-upload {
+            border: 2px dashed #ccc;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+        .vignette, .image-item, .horaire-item {
+            border: 1px solid #ddd;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .add-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .remove-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+        .save-button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-button" onclick="window.location.href='/'">Retour au tableau de bord</button>
+        <h1>Modification de contenu</h1>
+
+        <!-- Section Accueil -->
+        <div class="section" id="accueil-section">
+            <h2>Accueil</h2>
+            <div class="form-group">
+                <label for="accueil-titre">Titre</label>
+                <input type="text" id="accueil-titre">
+            </div>
+            <div class="form-group">
+                <label for="accueil-texte">Texte</label>
+                <textarea id="accueil-texte"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="accueil-mots-cles">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="accueil-mots-cles" placeholder="Ex: pizza, restaurant italien, livraison">
+            </div>
+            <div class="form-group">
+                <label>Image de fond</label>
+                <div class="image-upload" id="accueil-image-fond-upload">
+                    <p>Glissez-déposez une image ici ou cliquez pour sélectionner</p>
+                    <input type="file" id="accueil-image-fond" style="display: none;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Image de pizza</label>
+                <div class="image-upload" id="accueil-image-pizza-upload">
+                    <p>Glissez-déposez une image ici ou cliquez pour sélectionner</p>
+                    <input type="file" id="accueil-image-pizza" style="display: none;">
+                </div>
+            </div>
+            <button class="save-button" onclick="saveSection('accueil')">Enregistrer</button>
+        </div>
+
+        <!-- Section Vignettes -->
+        <div class="section" id="vignettes-section">
+            <h2>Vignettes</h2>
+            <div class="form-group">
+                <label for="vignettes-mots-cles">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="vignettes-mots-cles" placeholder="Ex: menu, spécialités, plats">
+            </div>
+            <div id="vignettes-list">
+                <!-- Les vignettes seront ajoutées dynamiquement ici -->
+            </div>
+            <button class="add-button" onclick="addVignette()">Ajouter une vignette</button>
+            <button class="save-button" onclick="saveSection('vignettes')">Enregistrer</button>
+        </div>
+
+        <!-- Section À Propos -->
+        <div class="section" id="a-propos-section">
+            <h2>À Propos</h2>
+            <div class="form-group">
+                <label for="a-propos-titre">Titre</label>
+                <input type="text" id="a-propos-titre">
+            </div>
+            <div class="form-group">
+                <label for="a-propos-texte1">Texte 1</label>
+                <textarea id="a-propos-texte1"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="a-propos-texte2">Texte 2</label>
+                <textarea id="a-propos-texte2"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="a-propos-mots-cles">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="a-propos-mots-cles" placeholder="Ex: histoire, équipe, restaurant">
+            </div>
+            <div class="form-group">
+                <label>Images</label>
+                <div id="a-propos-images">
+                    <!-- Les images seront ajoutées dynamiquement ici -->
+                </div>
+                <button class="add-button" onclick="addImage()">Ajouter une image</button>
+            </div>
+            <button class="save-button" onclick="saveSection('a_propos')">Enregistrer</button>
+        </div>
+
+        <!-- Section Contact -->
+        <div class="section" id="contact-section">
+            <h2>Contact</h2>
+            <div class="form-group">
+                <label for="contact-titre">Titre</label>
+                <input type="text" id="contact-titre">
+            </div>
+            <div class="form-group">
+                <label for="contact-adresse">Adresse</label>
+                <textarea id="contact-adresse"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="contact-telephone">Numéro de téléphone</label>
+                <input type="text" id="contact-telephone">
+            </div>
+            <div class="form-group">
+                <label for="contact-email">Adresse email</label>
+                <input type="email" id="contact-email">
+            </div>
+            <div class="form-group">
+                <label for="contact-mots-cles">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="contact-mots-cles" placeholder="Ex: contact, adresse, téléphone">
+            </div>
+            <button class="save-button" onclick="saveSection('contact')">Enregistrer</button>
+        </div>
+
+        <!-- Section Horaires -->
+        <div class="section" id="horaires-section">
+            <h2>Horaires</h2>
+            <div class="form-group">
+                <label for="horaires-mots-cles">Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="horaires-mots-cles" placeholder="Ex: horaires, ouverture, fermeture">
+            </div>
+            <div id="horaires-list">
+                <!-- Les horaires seront ajoutés dynamiquement ici -->
+            </div>
+            <button class="add-button" onclick="addHoraire()">Ajouter un horaire</button>
+            <button class="save-button" onclick="saveSection('horaires')">Enregistrer</button>
+        </div>
+    </div>
+
+    <script>
+        // Charger les données d'une section
+        async function loadSection(section) {
+            const response = await fetch(`/contenu/${section}`);
+            const data = await response.json();
+            return data;
+        }
+
+        // Sauvegarder les données d'une section
+        async function saveSection(section) {
+            const formData = new FormData();
+
+            if (section === 'accueil') {
+                formData.append('titre', document.getElementById('accueil-titre').value);
+                formData.append('texte', document.getElementById('accueil-texte').value);
+                formData.append('motsCles', document.getElementById('accueil-mots-cles').value);
+
+                const imageFondInput = document.getElementById('accueil-image-fond');
+                if (imageFondInput.files[0]) {
+                    formData.append('imageFond', imageFondInput.files[0]);
+                }
+
+                const imagePizzaInput = document.getElementById('accueil-image-pizza');
+                if (imagePizzaInput.files[0]) {
+                    formData.append('imagePizza', imagePizzaInput.files[0]);
+                }
+            }
+            else if (section === 'vignettes') {
+                formData.append('motsCles', document.getElementById('vignettes-mots-cles').value);
+                const vignettes = [];
+                document.querySelectorAll('#vignettes-list .vignette').forEach(vignette => {
+                    vignettes.push({
+                        titre: vignette.querySelector('.vignette-titre').value,
+                        texte: vignette.querySelector('.vignette-texte').value
+                    });
+                });
+                formData.append('vignettes', JSON.stringify(vignettes));
+            }
+            else if (section === 'a_propos') {
+                formData.append('titre', document.getElementById('a-propos-titre').value);
+                formData.append('motsCles', document.getElementById('a-propos-mots-cles').value);
+                formData.append('texte', JSON.stringify({
+                    texte1: document.getElementById('a-propos-texte1').value,
+                    texte2: document.getElementById('a-propos-texte2').value
+                }));
+
+                const images = [];
+                document.querySelectorAll('#a-propos-images .image-item input[type="file"]').forEach(input => {
+                    if (input.files[0]) {
+                        images.push(input.files[0]);
+                    }
+                });
+                images.forEach((image, index) => {
+                    formData.append('images', image);
+                });
+            }
+            else if (section === 'contact') {
+                formData.append('titre', document.getElementById('contact-titre').value);
+                formData.append('motsCles', document.getElementById('contact-mots-cles').value);
+                formData.append('texte', JSON.stringify({
+                    adresse: document.getElementById('contact-adresse').value,
+                    telephone: document.getElementById('contact-telephone').value,
+                    email: document.getElementById('contact-email').value
+                }));
+            }
+            else if (section === 'horaires') {
+                formData.append('motsCles', document.getElementById('horaires-mots-cles').value);
+                const horaires = [];
+                document.querySelectorAll('#horaires-list .horaire-item').forEach(horaire => {
+                    horaires.push({
+                        jour: horaire.querySelector('.horaire-jour').value,
+                        texte: horaire.querySelector('.horaire-texte').value
+                    });
+                });
+                formData.append('horaires', JSON.stringify(horaires));
+            }
+
+            const response = await fetch(`/contenu/${section}`, {
+                method: 'PUT',
+                body: formData
+            });
+
+            if (response.ok) {
+                alert('Section enregistrée avec succès !');
+            } else {
+                alert('Erreur lors de l\'enregistrement de la section.');
+            }
+        }
+
+        // Ajouter une vignette
+        function addVignette() {
+            const vignetteDiv = document.createElement('div');
+            vignetteDiv.className = 'vignette';
+            vignetteDiv.innerHTML = `
+                <div class="form-group">
+                    <label>Titre</label>
+                    <input type="text" class="vignette-titre" placeholder="Titre de la vignette">
+                </div>
+                <div class="form-group">
+                    <label>Texte</label>
+                    <textarea class="vignette-texte" placeholder="Texte de la vignette"></textarea>
+                </div>
+                <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+            document.getElementById('vignettes-list').appendChild(vignetteDiv);
+        }
+
+        // Ajouter une image
+        function addImage() {
+            const imageDiv = document.createElement('div');
+            imageDiv.className = 'image-item';
+            imageDiv.innerHTML = `
+                <div class="form-group">
+                    <label>Image</label>
+                    <input type="file" accept="image/*">
+                </div>
+                <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+            document.getElementById('a-propos-images').appendChild(imageDiv);
+        }
+
+        // Ajouter un horaire
+        function addHoraire() {
+            const horaireDiv = document.createElement('div');
+            horaireDiv.className = 'horaire-item';
+            horaireDiv.innerHTML = `
+                <div class="form-group">
+                    <label>Jour</label>
+                    <input type="text" class="horaire-jour" placeholder="Ex: Lundi">
+                </div>
+                <div class="form-group">
+                    <label>Texte</label>
+                    <input type="text" class="horaire-texte" placeholder="Ex: 12h-14h / 19h-22h">
+                </div>
+                <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+            `;
+            document.getElementById('horaires-list').appendChild(horaireDiv);
+        }
+
+        // Charger les données au démarrage
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Charger chaque section
+            const sections = ['accueil', 'vignettes', 'a_propos', 'contact', 'horaires'];
+            for (const section of sections) {
+                const data = await loadSection(section);
+                populateSection(section, data);
+            }
+        });
+
+        // Remplir une section avec les données
+        function populateSection(section, data) {
+            if (!data) return;
+
+            if (section === 'accueil') {
+                document.getElementById('accueil-titre').value = data.titre || '';
+                document.getElementById('accueil-texte').value = data.texte || '';
+                document.getElementById('accueil-mots-cles').value = data.motsCles || '';
+            }
+            else if (section === 'vignettes') {
+                document.getElementById('vignettes-mots-cles').value = data.motsCles || '';
+                document.getElementById('vignettes-list').innerHTML = '';
+                if (data.vignettes && data.vignettes.length > 0) {
+                    data.vignettes.forEach(vignette => {
+                        const vignetteDiv = document.createElement('div');
+                        vignetteDiv.className = 'vignette';
+                        vignetteDiv.innerHTML = `
+                            <div class="form-group">
+                                <label>Titre</label>
+                                <input type="text" class="vignette-titre" value="${vignette.titre || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Texte</label>
+                                <textarea class="vignette-texte">${vignette.texte || ''}</textarea>
+                            </div>
+                            <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+                        `;
+                        document.getElementById('vignettes-list').appendChild(vignetteDiv);
+                    });
+                }
+            }
+            else if (section === 'a_propos') {
+                document.getElementById('a-propos-titre').value = data.titre || '';
+                document.getElementById('a-propos-mots-cles').value = data.motsCles || '';
+                if (data.texte) {
+                    const texteData = typeof data.texte === 'string' ? JSON.parse(data.texte) : data.texte;
+                    document.getElementById('a-propos-texte1').value = texteData.texte1 || '';
+                    document.getElementById('a-propos-texte2').value = texteData.texte2 || '';
+                }
+                document.getElementById('a-propos-images').innerHTML = '';
+                if (data.images && data.images.length > 0) {
+                    data.images.forEach(image => {
+                        const imageDiv = document.createElement('div');
+                        imageDiv.className = 'image-item';
+                        imageDiv.innerHTML = `
+                            <div class="form-group">
+                                <label>Image</label>
+                                <p>${image.url}</p>
+                                <input type="file" accept="image/*">
+                            </div>
+                            <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+                        `;
+                        document.getElementById('a-propos-images').appendChild(imageDiv);
+                    });
+                }
+            }
+            else if (section === 'contact') {
+                document.getElementById('contact-titre').value = data.titre || '';
+                document.getElementById('contact-mots-cles').value = data.motsCles || '';
+                if (data.texte) {
+                    const texteData = typeof data.texte === 'string' ? JSON.parse(data.texte) : data.texte;
+                    document.getElementById('contact-adresse').value = texteData.adresse || '';
+                    document.getElementById('contact-telephone').value = texteData.telephone || '';
+                    document.getElementById('contact-email').value = texteData.email || '';
+                }
+            }
+            else if (section === 'horaires') {
+                document.getElementById('horaires-mots-cles').value = data.motsCles || '';
+                document.getElementById('horaires-list').innerHTML = '';
+                if (data.horaires && data.horaires.length > 0) {
+                    data.horaires.forEach(horaire => {
+                        const horaireDiv = document.createElement('div');
+                        horaireDiv.className = 'horaire-item';
+                        horaireDiv.innerHTML = `
+                            <div class="form-group">
+                                <label>Jour</label>
+                                <input type="text" class="horaire-jour" value="${horaire.jour || ''}">
+                            </div>
+                            <div class="form-group">
+                                <label>Texte</label>
+                                <input type="text" class="horaire-texte" value="${horaire.texte || ''}">
+                            </div>
+                            <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
+                        `;
+                        document.getElementById('horaires-list').appendChild(horaireDiv);
+                    });
+                }
+            }
+        }
+
+        // Gestion des uploads d'images
+        document.getElementById('accueil-image-fond-upload').addEventListener('click', () => {
+            document.getElementById('accueil-image-fond').click();
+        });
+
+        document.getElementById('accueil-image-pizza-upload').addEventListener('click', () => {
+            document.getElementById('accueil-image-pizza').click();
+        });
+    </script>
+</body>
+</html>
