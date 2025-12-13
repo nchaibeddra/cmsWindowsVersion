@@ -4,6 +4,7 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const basicAuth = require('express-basic-auth');
 require('dotenv').config();
 
 const prisma = new PrismaClient();
@@ -41,9 +42,39 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-app.use(cors());
-app.use(express.json());
+// Configuration de l'authentification basique
+const adminAuth = basicAuth({
+  users: {
+    [process.env.ADMIN_USERNAME]: process.env.ADMIN_PASSWORD
+  },
+  challenge: true,
+  realm: 'Administration Mia'
+});
+
+// Middleware pour protéger les routes d'administration
+app.use((req, res, next) => {
+  // Autoriser les requêtes CORS pour toutes les routes
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  // Autoriser les requêtes OPTIONS (préflight)
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  next();
+});
+
+// Routes publiques (sans authentification)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/contact', express.json());
+
+// Routes protégées (nécessitent une authentification)
+app.use('/plats', adminAuth);
+app.use('/collections', adminAuth);
+app.use('/contenu', adminAuth);
+app.use('/', adminAuth, express.static(path.join(__dirname, 'public')));
 
 // Route pour vérifier le statut du serveur
 app.get('/status', (req, res) => {
@@ -264,13 +295,10 @@ app.delete('/collections/:collectionId/plats/:platId', async (req, res) => {
   }
 });
 
-// Route pour servir l'interface web
+// Route pour servir l'interface web (maintenant protégée)
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
-
-// Servir les fichiers statiques de l'interface web
-app.use(express.static(path.join(__dirname, 'public')));
 
 // Routes pour gérer le contenu du site
 app.get('/contenu/:section', async (req, res) => {
@@ -343,7 +371,7 @@ app.put('/contenu/:section', upload.fields([
 // Endpoint pour envoyer un email depuis le formulaire de contact
 app.post('/contact', express.json(), async (req, res) => {
   try {
-    const { email, telephone, texte } = req.body;
+    const { email, name, texte } = req.body;
 
     // Validation des champs
     if (!email || !texte) {
@@ -357,14 +385,14 @@ app.post('/contact', express.json(), async (req, res) => {
       subject: `Nouveau message de contact de ${email}`,
       text: `
         Email: ${email}
-        Téléphone: ${telephone || 'Non fourni'}
+        Nom: ${name || 'Non fourni'}  
         Message:
         ${texte}
       `,
       html: `
         <h3>Nouveau message de contact</h3>
         <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Téléphone:</strong> ${telephone || 'Non fourni'}</p>
+        <p><strong>Nom:</strong> ${name || 'Non fourni'}</p>
         <p><strong>Message:</strong></p>
         <p>${texte.replace(/\n/g, '<br>')}</p>
       `
