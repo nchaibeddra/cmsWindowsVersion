@@ -297,7 +297,6 @@ app.put('/contenu/:section', upload.fields([
       data: {
         titre,
         texte,
-        motsCles,
         imageFond,
         imagePizza,
         vignettes: {

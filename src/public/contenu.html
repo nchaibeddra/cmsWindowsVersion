@@ -393,7 +393,10 @@
                 document.getElementById('a-propos-titre').value = data.titre || '';
                 document.getElementById('a-propos-mots-cles').value = data.motsCles || '';
                 if (data.texte) {
-                    const texteData = typeof data.texte === 'string' ? JSON.parse(data.texte) : data.texte;
+                    data.texte.includes("{") ? console.log(JSON.parse(data.texte)) : console.log(JSON.parse(data.texte).data.texte)
+                    const a = JSON.parse(data.texte)
+                    console.log(a.texte1)
+                    const texteData = data.texte.includes("{") ?  JSON.parse(data.texte): data.texte;
                     document.getElementById('a-propos-texte1').value = texteData.texte1 || '';
                     document.getElementById('a-propos-texte2').value = texteData.texte2 || '';
                 }
@@ -418,7 +421,7 @@
                 document.getElementById('contact-titre').value = data.titre || '';
                 document.getElementById('contact-mots-cles').value = data.motsCles || '';
                 if (data.texte) {
-                    const texteData = typeof data.texte === 'string' ? JSON.parse(data.texte) : data.texte;
+                    const texteData = data.texte.includes("{") ? JSON.parse(data.texte) : data.texte ;
                     document.getElementById('contact-adresse').value = texteData.adresse || '';
                     document.getElementById('contact-telephone').value = texteData.telephone || '';
                     document.getElementById('contact-email').value = texteData.email || '';
