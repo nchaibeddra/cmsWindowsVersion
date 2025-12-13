@@ -10,6 +10,19 @@ const prisma = new PrismaClient();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Configuration de Nodemailer pour l'envoi d'emails
+const nodemailer = require('nodemailer');
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT,
+  secure: process.env.SMTP_SECURE === 'true', // true pour 465, false pour les autres ports
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
+
 // Configuration de multer pour gérer les uploads d'images
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
@@ -324,6 +337,46 @@ app.put('/contenu/:section', upload.fields([
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Erreur lors de la mise à jour du contenu' });
+  }
+});
+
+// Endpoint pour envoyer un email depuis le formulaire de contact
+app.post('/contact', express.json(), async (req, res) => {
+  try {
+    const { email, telephone, texte } = req.body;
+
+    // Validation des champs
+    if (!email || !texte) {
+      return res.status(400).json({ error: 'Email et texte sont requis' });
+    }
+
+    // Configuration de l'email
+    const mailOptions = {
+      from: `"Formulaire de contact" <${process.env.SMTP_FROM}>`,
+      to: process.env.CONTACT_EMAIL, // Email de destination
+      subject: `Nouveau message de contact de ${email}`,
+      text: `
+        Email: ${email}
+        Téléphone: ${telephone || 'Non fourni'}
+        Message:
+        ${texte}
+      `,
+      html: `
+        <h3>Nouveau message de contact</h3>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Téléphone:</strong> ${telephone || 'Non fourni'}</p>
+        <p><strong>Message:</strong></p>
+        <p>${texte.replace(/\n/g, '<br>')}</p>
+      `
+    };
+
+    // Envoi de l'email
+    await transporter.sendMail(mailOptions);
+
+    res.status(200).json({ success: true, message: 'Email envoyé avec succès' });
+  } catch (error) {
+    console.error('Erreur lors de l\'envoi de l\'email:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'envoi de l\'email' });
   }
 });
 
