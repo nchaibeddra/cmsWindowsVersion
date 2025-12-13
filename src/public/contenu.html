@@ -112,14 +112,20 @@
                 <label>Image de fond</label>
                 <div class="image-upload" id="accueil-image-fond-upload">
                     <p>Glissez-déposez une image ici ou cliquez pour sélectionner</p>
-                    <input type="file" id="accueil-image-fond" style="display: none;">
+                    <input type="file" id="accueil-image-fond" style="display: none;" accept="image/*">
+                </div>
+                <div id="accueil-image-fond-preview" class="image-preview" style="display: none; margin-top: 10px;">
+                    <img id="accueil-image-fond-preview-img" style="max-width: 200px; max-height: 200px;">
                 </div>
             </div>
             <div class="form-group">
                 <label>Image de pizza</label>
                 <div class="image-upload" id="accueil-image-pizza-upload">
                     <p>Glissez-déposez une image ici ou cliquez pour sélectionner</p>
-                    <input type="file" id="accueil-image-pizza" style="display: none;">
+                    <input type="file" id="accueil-image-pizza" style="display: none;" accept="image/*">
+                </div>
+                <div id="accueil-image-pizza-preview" class="image-preview" style="display: none; margin-top: 10px;">
+                    <img id="accueil-image-pizza-preview-img" style="max-width: 200px; max-height: 200px;">
                 </div>
             </div>
             <button class="save-button" onclick="saveSection('accueil')">Enregistrer</button>
@@ -224,7 +230,10 @@
             if (section === 'accueil') {
                 formData.append('titre', document.getElementById('accueil-titre').value);
                 formData.append('texte', document.getElementById('accueil-texte').value);
-                formData.append('motsCles', document.getElementById('accueil-mots-cles').value);
+                const motsCles = document.getElementById('accueil-mots-cles').value;
+                if (motsCles) {
+                    formData.append('motsCles', motsCles);
+                }
 
                 const imageFondInput = document.getElementById('accueil-image-fond');
                 if (imageFondInput.files[0]) {
@@ -237,7 +246,10 @@
                 }
             }
             else if (section === 'vignettes') {
-                formData.append('motsCles', document.getElementById('vignettes-mots-cles').value);
+                const motsCles = document.getElementById('vignettes-mots-cles').value;
+                if (motsCles) {
+                    formData.append('motsCles', motsCles);
+                }
                 const vignettes = [];
                 document.querySelectorAll('#vignettes-list .vignette').forEach(vignette => {
                     vignettes.push({
@@ -249,7 +261,10 @@
             }
             else if (section === 'a_propos') {
                 formData.append('titre', document.getElementById('a-propos-titre').value);
-                formData.append('motsCles', document.getElementById('a-propos-mots-cles').value);
+                const motsCles = document.getElementById('a-propos-mots-cles').value;
+                if (motsCles) {
+                    formData.append('motsCles', motsCles);
+                }
                 formData.append('texte', JSON.stringify({
                     texte1: document.getElementById('a-propos-texte1').value,
                     texte2: document.getElementById('a-propos-texte2').value
@@ -267,7 +282,10 @@
             }
             else if (section === 'contact') {
                 formData.append('titre', document.getElementById('contact-titre').value);
-                formData.append('motsCles', document.getElementById('contact-mots-cles').value);
+                const motsCles = document.getElementById('contact-mots-cles').value;
+                if (motsCles) {
+                    formData.append('motsCles', motsCles);
+                }
                 formData.append('texte', JSON.stringify({
                     adresse: document.getElementById('contact-adresse').value,
                     telephone: document.getElementById('contact-telephone').value,
@@ -275,7 +293,10 @@
                 }));
             }
             else if (section === 'horaires') {
-                formData.append('motsCles', document.getElementById('horaires-mots-cles').value);
+                const motsCles = document.getElementById('horaires-mots-cles').value;
+                if (motsCles) {
+                    formData.append('motsCles', motsCles);
+                }
                 const horaires = [];
                 document.querySelectorAll('#horaires-list .horaire-item').forEach(horaire => {
                     horaires.push({
@@ -320,14 +341,38 @@
         function addImage() {
             const imageDiv = document.createElement('div');
             imageDiv.className = 'image-item';
+            const index = document.querySelectorAll('#a-propos-images .image-item').length;
+
             imageDiv.innerHTML = `
                 <div class="form-group">
                     <label>Image</label>
-                    <input type="file" accept="image/*">
+                    <input type="file" accept="image/*" class="image-input" data-index="${index}">
+                </div>
+                <div class="image-preview" style="display: none; margin-top: 10px;">
+                    <img class="image-preview-img" style="max-width: 200px; max-height: 200px;">
                 </div>
                 <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
             `;
             document.getElementById('a-propos-images').appendChild(imageDiv);
+
+            // Ajouter l'écouteur d'événement pour la prévisualisation
+            imageDiv.querySelector('.image-input').addEventListener('change', function() {
+                const previewContainer = this.parentElement.nextElementSibling;
+                const previewImg = previewContainer.querySelector('.image-preview-img');
+
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+
+                    reader.onload = function(e) {
+                        previewImg.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                    }
+
+                    reader.readAsDataURL(this.files[0]);
+                } else {
+                    previewContainer.style.display = 'none';
+                }
+            });
         }
 
         // Ajouter un horaire
@@ -366,6 +411,26 @@
                 document.getElementById('accueil-titre').value = data.titre || '';
                 document.getElementById('accueil-texte').value = data.texte || '';
                 document.getElementById('accueil-mots-cles').value = data.motsCles || '';
+
+                // Afficher l'image de fond existante si elle existe
+                if (data.imageFond) {
+                    const previewContainer = document.getElementById('accueil-image-fond-preview');
+                    const previewImg = document.getElementById('accueil-image-fond-preview-img');
+                    // Nettoyer l'URL pour éviter les doublons
+                    const imageUrl = data.imageFond.replace(/^\/uploads\//, '');
+                    previewImg.src = `/uploads/${imageUrl}`;
+                    previewContainer.style.display = 'block';
+                }
+
+                // Afficher l'image de pizza existante si elle existe
+                if (data.imagePizza) {
+                    const previewContainer = document.getElementById('accueil-image-pizza-preview');
+                    const previewImg = document.getElementById('accueil-image-pizza-preview-img');
+                    // Nettoyer l'URL pour éviter les doublons
+                    const imageUrl = data.imagePizza.replace(/^\/uploads\//, '');
+                    previewImg.src = `/uploads/${imageUrl}`;
+                    previewContainer.style.display = 'block';
+                }
             }
             else if (section === 'vignettes') {
                 document.getElementById('vignettes-mots-cles').value = data.motsCles || '';
@@ -409,7 +474,10 @@
                             <div class="form-group">
                                 <label>Image</label>
                                 <p>${image.url}</p>
-                                <input type="file" accept="image/*">
+                                <div class="image-preview" style="margin-top: 10px;">
+                                    <img src="/uploads/${image.url.replace(/^\/uploads\//, '')}" style="max-width: 200px; max-height: 200px;">
+                                </div>
+                                <input type="file" accept="image/*" class="image-input">
                             </div>
                             <button class="remove-button" onclick="this.parentElement.remove()">Supprimer</button>
                         `;
@@ -451,6 +519,25 @@
             }
         }
 
+        // Fonction pour prévisualiser une image
+        function previewImage(input, previewContainerId, previewImgId) {
+            const previewContainer = document.getElementById(previewContainerId);
+            const previewImg = document.getElementById(previewImgId);
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
         // Gestion des uploads d'images
         document.getElementById('accueil-image-fond-upload').addEventListener('click', () => {
             document.getElementById('accueil-image-fond').click();
@@ -458,6 +545,14 @@
 
         document.getElementById('accueil-image-pizza-upload').addEventListener('click', () => {
             document.getElementById('accueil-image-pizza').click();
+        });
+
+        document.getElementById('accueil-image-fond').addEventListener('change', function() {
+            previewImage(this, 'accueil-image-fond-preview', 'accueil-image-fond-preview-img');
+        });
+
+        document.getElementById('accueil-image-pizza').addEventListener('change', function() {
+            previewImage(this, 'accueil-image-pizza-preview', 'accueil-image-pizza-preview-img');
         });
     </script>
 </body>
