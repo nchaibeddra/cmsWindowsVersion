@@ -37,6 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="plat-info">
                     <h4>${plat.titre}</h4>
                     <p>${plat.description}</p>
+                    <p class="plat-prix">${plat.prix.toFixed(2)} €</p>
+                </div>
+                <div class="plat-actions">
+                    <button onclick="editPlat(${plat.id})">Modifier</button>
+                    <button onclick="deletePlat(${plat.id})">Supprimer</button>
                 </div>
                 <div class="plat-image">
                     ${plat.imageUrl ? `<img src="${plat.imageUrl}" alt="${plat.imageAlt || 'Image du plat'}">` : '<div class="no-image">Pas d\'image</div>'}
@@ -202,21 +207,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Fonction pour supprimer une collection
-    window.deleteCollection = async function(collectionId) {
-        if (confirm('Voulez-vous vraiment supprimer cette collection ?')) {
-            const response = await fetch(`/collections/${collectionId}`, {
+// Fonction pour supprimer une collection
+window.deleteCollection = async function(collectionId) {
+    if (confirm('Voulez-vous vraiment supprimer cette collection ?')) {
+        const response = await fetch(`/collections/${collectionId}`, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            alert('Collection supprimée avec succès !');
+            loadCollections();
+        } else {
+            alert('Erreur lors de la suppression de la collection.');
+        }
+    }
+}
+
+// Fonction pour supprimer un plat
+window.deletePlat = async function(platId) {
+    if (confirm('Voulez-vous vraiment supprimer ce plat ?')) {
+        try {
+            const response = await fetch(`/plats/${platId}`, {
                 method: 'DELETE'
             });
 
             if (response.ok) {
-                alert('Collection supprimée avec succès !');
-                loadCollections();
+                alert('Plat supprimé avec succès !');
+                loadPlats();
+                loadCollections(); // Recharger les collections pour mettre à jour les plats associés
             } else {
-                alert('Erreur lors de la suppression de la collection.');
+                throw new Error('Erreur lors de la suppression du plat');
             }
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression du plat');
         }
-    };
+    }
+}
 
     // Fonction pour retirer un plat d'une collection
     window.removePlatFromCollection = async function(collectionId, platId) {
@@ -233,14 +260,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Fonction pour afficher le formulaire d'ajout de plat
-    window.showAddPlatForm = function() {
-        document.getElementById('plat-form-title').textContent = 'Ajouter un Plat';
-        document.getElementById('plat-form').reset();
-        document.getElementById('plat-id').value = '';
+// Fonction pour afficher le formulaire d'ajout/modification de plat
+window.showAddPlatForm = function() {
+    document.getElementById('plat-form-title').textContent = 'Ajouter un Plat';
+    document.getElementById('plat-form').reset();
+    document.getElementById('plat-id').value = '';
+    document.getElementById('plat-form-overlay').style.display = 'block';
+    document.getElementById('plat-form').style.display = 'block';
+}
+
+// Fonction pour éditer un plat
+window.editPlat = async function(platId) {
+    try {
+        const response = await fetch(`/plats/${platId}`);
+        if (!response.ok) {
+            throw new Error('Erreur lors de la récupération du plat');
+        }
+
+        const plat = await response.json();
+
+        // Remplir le formulaire avec les données du plat
+        document.getElementById('plat-form-title').textContent = 'Modifier le Plat';
+        document.getElementById('plat-id').value = plat.id;
+        document.getElementById('titre').value = plat.titre;
+        document.getElementById('description').value = plat.description;
+        document.getElementById('prix').value = plat.prix;
+        document.getElementById('image-alt').value = plat.imageAlt || '';
+
+        // Afficher le formulaire
         document.getElementById('plat-form-overlay').style.display = 'block';
         document.getElementById('plat-form').style.display = 'block';
-    };
+    } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la récupération des données du plat');
+    }
+}
 
     // Fonction pour masquer le formulaire d'ajout de plat
     window.hidePlatForm = function() {

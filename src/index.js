@@ -70,10 +70,28 @@ app.use((req, res, next) => {
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/contact', express.json());
 
-// Routes protégées (nécessitent une authentification)
-app.use('/plats', adminAuth);
-app.use('/collections', adminAuth);
-app.use('/contenu', adminAuth);
+// D'abord, définissons les routes spécifiques avant le middleware static
+app.get('/dashboard', adminAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+// Route pour la gestion des plats (renommée pour éviter les conflits)
+app.get('/plats-gestion', adminAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Route pour la modification de contenu
+app.get('/contenu', adminAuth, (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'contenu.html'));
+});
+
+// Redirection par défaut - DOIT être avant le middleware static
+app.get('/', adminAuth, (req, res) => {
+  res.redirect(301, '/dashboard');
+});
+
+// Servir les fichiers statiques de l'interface web (protégés)
+// Note: Ce middleware doit être placé APRÈS les routes spécifiques
 app.use('/', adminAuth, express.static(path.join(__dirname, 'public')));
 
 // Route pour vérifier le statut du serveur
@@ -295,9 +313,14 @@ app.delete('/collections/:collectionId/plats/:platId', async (req, res) => {
   }
 });
 
-// Route pour servir l'interface web (maintenant protégée)
-app.get('/', (req, res) => {
+// Route pour le tableau de bord (page d'accueil de l'admin)
+app.get('/dashboard', adminAuth, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+// Route par défaut redirige vers le tableau de bord
+app.get('/', adminAuth, (req, res) => {
+  res.redirect('/dashboard');
 });
 
 // Routes pour gérer le contenu du site

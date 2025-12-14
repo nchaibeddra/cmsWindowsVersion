@@ -85,22 +85,76 @@ h1 {
 }
 
 .plat-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 15px;
+    padding: 15px;
     display: flex;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 10px;
-    margin-bottom: 10px;
-    background-color: #f9f9f9;
-    height: 100px;
+    flex-direction: column;
+    position: relative;
 }
 
 .plat-info {
-    flex: 2;
-    padding-right: 10px;
+    margin-bottom: 10px;
+}
+
+.plat-info h4 {
+    margin: 0 0 5px 0;
+    color: #333;
+}
+
+.plat-info p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.plat-prix {
+    font-weight: bold;
+    color: #28a745;
+    margin: 5px 0;
+}
+
+.plat-actions {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.plat-actions button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.plat-actions button:first-child {
+    background-color: #007bff;
+    color: white;
+}
+
+.plat-actions button:last-child {
+    background-color: #dc3545;
+    color: white;
 }
 
 .plat-image {
-    flex: 1;
+    text-align: center;
+}
+
+.plat-image img {
+    max-width: 100%;
+    max-height: 150px;
+    border-radius: 4px;
+}
+
+.no-image {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    padding: 20px;
+    border-radius: 4px;
+    text-align: center;
 }
 
 .plat-image img {
