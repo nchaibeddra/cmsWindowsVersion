@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modification de contenu - Administration</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/theme.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -90,7 +91,7 @@
 </head>
 <body>
     <div class="container">
-        <button class="back-button" onclick="window.location.href='/dashboard'">Retour au tableau de bord</button>
+        <button class="back-button" onclick="window.location.href='/admin/dashboard'">Retour au tableau de bord</button>
         <h1>Modification de contenu</h1>
 
         <!-- Section Accueil -->
@@ -307,7 +308,7 @@
                 formData.append('horaires', JSON.stringify(horaires));
             }
 
-            const response = await fetch(`/contenu/${section}`, {
+            const response = await fetch(`/admin/contenu/${section}`, {
                 method: 'PUT',
                 body: formData
             });
@@ -458,9 +459,7 @@
                 document.getElementById('a-propos-titre').value = data.titre || '';
                 document.getElementById('a-propos-mots-cles').value = data.motsCles || '';
                 if (data.texte) {
-                    data.texte.includes("{") ? console.log(JSON.parse(data.texte)) : console.log(JSON.parse(data.texte).data.texte)
                     const a = JSON.parse(data.texte)
-                    console.log(a.texte1)
                     const texteData = data.texte.includes("{") ?  JSON.parse(data.texte): data.texte;
                     document.getElementById('a-propos-texte1').value = texteData.texte1 || '';
                     document.getElementById('a-propos-texte2').value = texteData.texte2 || '';

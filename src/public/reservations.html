@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Réservations - Administration</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/theme.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .back-button {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .back-button:hover {
+            background-color: #5a6268;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .email-list {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+
+        .email-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+
+        .email-item:last-child {
+            border-bottom: none;
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .email-from {
+            padding-left: 10px;
+            font-weight: bold;
+            color: #007BFF;
+        }
+
+        .email-date {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .email-subject {
+            padding-left: 10px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .message {
+            border-radius: 10px;
+            background-color: rgba(103, 216, 236, 0.397);
+            padding: 10px;
+        }
+
+        .email-content {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .error-message {
+            color: #dc3545;
+            padding: 10px;
+            background-color: #f8d7da;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .refresh-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .refresh-button:hover {
+            background-color: #218838;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .close {
+            color: #e2aa0e;
+            float: right;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .reply-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .reply-form textarea {
+            min-height: 150px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            width: 100%;
+        }
+
+        .reply-form button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+
+        .reply-form button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <button class="back-button" onclick="window.location.href='/admin/dashboard'">Retour au tableau de bord</button>
+        <button class="refresh-button" onclick="loadEmails()">Actualiser</button>
+
+        <h1>Gestion des Réservations</h1>
+
+        <div id="error-message" class="error-message" style="display: none;"></div>
+
+        <div class="email-list">
+            <div id="loading" class="loading">Chargement des emails...</div>
+            <div id="email-list-container"></div>
+        </div>
+    </div>
+
+    <style>
+        .delete-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        .delete-button:hover {
+            background-color: #c82333;
+        }
+
+        .email-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .reply-button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+
+        .reply-button:hover {
+            background-color: #0069d9;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEmails();
+        });
+
+        async function loadEmails() {
+            try {
+                // UI état chargement
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('email-list-container').innerHTML = '';
+                document.getElementById('error-message').style.display = 'none';
+
+                const response = await fetch('/admin/emails/reservations');
+
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                const emails = await response.json();
+
+                // Tri du plus récent au plus ancien
+                emails.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (emails.length === 0) {
+                    document.getElementById('email-list-container').innerHTML =
+                        '<p>Aucun email de réservation trouvé.</p>';
+                    return;
+                }
+
+                const container = document.getElementById('email-list-container');
+                container.innerHTML = '';
+
+                emails.forEach(email => {
+                    if (!email.uid) {
+                        console.warn('Email sans UID ignoré', email);
+                        return;
+                    }
+
+                    const emailItem = document.createElement('div');
+                    emailItem.className = 'email-item';
+                    emailItem.dataset.text = encodeURIComponent(email.text || '');
+                    emailItem.dataset.uid = email.uid; // ⭐️ UNIQUE ET SUFFISANT
+
+                    const date = new Date(email.date);
+                    const formattedDate = date.toLocaleString('fr-FR');
+
+                    emailItem.innerHTML = `
+    <div class="email-actions">
+        <div class="email-from">${email.from}</div>
+        <div>
+            <span class="email-date">${formattedDate}</span>
+            <button class="delete-button" onclick="deleteEmail('${email.uid}', this)">Supprimer</button>
+            <button class="reply-button" onclick="openReplyModal('${email.from}', '${email.subject || ''}', '${email.uid}')">Répondre</button>
+            
+        </div>
+    </div>
+    <div class="email-subject">${email.subject || 'Pas d\'objet'}</div>
+    <div class="email-content">${email.html || email.text || 'Pas de contenu'}</div>
+`;
+
+                    container.appendChild(emailItem);
+                });
+
+            } catch (error) {
+                console.error('Erreur:', error);
+                document.getElementById('loading').style.display = 'none';
+
+                const errorMessage = document.getElementById('error-message');
+                errorMessage.textContent = `Erreur: ${error.message}`;
+                errorMessage.style.display = 'block';
+            }
+        }
+
+        function openReplyModal(from, subject, uid, text) {
+            // Vérifier que les éléments existent
+            const replyTo = document.getElementById('replyTo');
+            const replySubject = document.getElementById('replySubject');
+            const replyForm = document.getElementById('replyForm');
+            const replyModal = document.getElementById('replyModal');
+            const replyMessage = document.getElementById('replyMessage');
+
+            if (!replyTo || !replySubject || !replyForm || !replyModal || !replyMessage) {
+                console.error("Un ou plusieurs éléments de la modal ne sont pas trouvés");
+                return;
+            }
+
+            // Pré-remplir les champs
+            replyTo.value = from;
+            replySubject.value = subject ? `Re: ${subject}` : '';
+            replyForm.dataset.uid = uid;
+            // Trouver le contenu de l'email original
+            let emailContent = '';
+            try {
+                // Méthode 1: Essayer de trouver par data-id
+                const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
+                const textMessage = emailItem ? decodeURIComponent(emailItem.dataset.text) : '';
+
+                if (emailItem) {
+                    const contentElement = emailItem.querySelector('.email-content');
+                    if (contentElement) {
+                        emailContent = contentElement.textContent;
+                    }
+                }
+            } catch (error) {
+                console.error("Erreur lors de la récupération du contenu:", error);
+            }
+            const emailItem = document.querySelector(`.email-item[data-uid="${uid}"]`);
+            const textMessage = emailItem ? decodeURIComponent(emailItem.dataset.text) : '';
+            // Préparer le message de réponse
+            replyMessage.value = `--- Message original ---\nDe: ${from}\nSujet: ${subject}\n ${textMessage.trim() || '[Contenu non disponible]'} \n --- Fin du message --- \n`;
+            replyMessage.focus();
+
+            // Ouvrir la modal
+            replyModal.style.display = 'block';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Gestion du bouton de fermeture
+            const closeButton = document.querySelector('.close');
+            if (closeButton) {
+                closeButton.onclick = function () {
+                    document.getElementById('replyModal').style.display = 'none';
+                };
+            }
+
+            // Fermer la modal quand on clique en dehors
+            window.onclick = function (event) {
+                const modal = document.getElementById('replyModal');
+                if (modal && event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            };
+
+            // Gestion du formulaire de réponse
+            const replyForm = document.getElementById('replyForm');
+            if (replyForm) {
+                replyForm.onsubmit = async function (e) {
+                    e.preventDefault();
+
+                    const to = document.getElementById('replyTo').value;
+                    const subject = document.getElementById('replySubject').value;
+                    const message = document.getElementById('replyMessage').value;
+                    const uid = this.dataset.uid;
+
+                    try {
+                        const response = await fetch('/admin/emails/reply', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                to: to,
+                                subject: subject,
+                                message: message,
+                                originalUid: uid
+                            })
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`Erreur HTTP: ${response.status}`);
+                        }
+
+                        alert('Réponse envoyée avec succès!');
+                        document.getElementById('replyModal').style.display = 'none';
+                        document.getElementById('replyForm').reset();
+
+                    } catch (error) {
+                        console.error('Erreur lors de l\'envoi:', error);
+                        alert(`Erreur lors de l'envoi: ${error.message}`);
+                    }
+                };
+            }
+        });
+
+        // Gérer l'envoi du formulaire
+        
+
+        async function deleteEmail(uid, buttonElement) {
+            if (!uid) {
+                alert('Impossible de supprimer cet email : UID manquant');
+                return;
+            }
+
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet email ?')) {
+                return; 
+            }
+
+            try {
+                console.log(`Suppression de l'email UID: ${uid}`);
+
+                const response = await fetch(`/admin/emails/${uid}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                // Suppression visuelle
+                const emailItem = buttonElement.closest('.email-item');
+                if (emailItem) {
+                    emailItem.remove();
+                }
+
+                const container = document.getElementById('email-list-container');
+                if (container && container.children.length === 0) {
+                    container.innerHTML = '<p>Aucun email de réservation trouvé.</p>';
+                }
+
+            } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                alert(`Erreur lors de la suppression: ${error.message}`);
+            }
+        }
+
+    </script>
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <span class="close text-xs"> Retour </span>
+            <div>Répondre à l'email</div>
+            <form id="replyForm" class="reply-form">
+                <input type="hidden" id="replyTo">
+                <input type="hidden" id="replySubject">
+                <div>
+                    <textarea class="w-full" id="replyMessage" placeholder="Votre réponse..." required></textarea>
+                </div>
+                <button type="submit">Envoyer la réponse</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

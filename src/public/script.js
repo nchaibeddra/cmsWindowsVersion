@@ -25,7 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 plat.description.toLowerCase().includes(searchTerm.toLowerCase())
             );
         }
-        console.log('')
         plats.forEach(plat => {
             const platCard = document.createElement('div');
             platCard.className = 'plat-card';

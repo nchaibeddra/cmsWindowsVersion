@@ -1,0 +1,270 @@
+/* ===== THÈME VISUEL MIA ===== */
+/* Couleurs principales */
+:root {
+  --primary-color: #ed2f2d;       /* Rouge Mia */
+  --primary-dark: #c72624;       /* Rouge plus foncé */
+  --primary-light: #f55a57;      /* Rouge plus clair */
+  --secondary-color: #f8f9fa;    /* Fond clair */
+  --accent-color: #343a40;       /* Texte sombre */
+  --accent-light: #6c757d;      /* Texte gris */
+  --white: #ffffff;              /* Blanc */
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --border-radius: 8px;
+  --transition: all 0.3s ease;
+}
+
+/* Formes géométriques harmonieuses */
+.geometric-shape {
+  position: absolute;
+  z-index: -1;
+  opacity: 0.1;
+}
+
+.circle {
+  border-radius: 50%;
+}
+
+.triangle {
+  width: 0;
+  height: 0;
+  border-left: 50px solid transparent;
+  border-right: 50px solid transparent;
+  border-bottom: 80px solid var(--primary-color);
+}
+
+/* Styles de base */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--secondary-color);
+  color: var(--accent-color);
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+
+/* Styles communs */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ajout de formes géométriques en arrière-plan */
+.container::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 200px;
+  height: 200px;
+  background-color: var(--primary-color);
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  opacity: 0.05;
+  z-index: -1;
+}
+
+.container::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -30px;
+  width: 150px;
+  height: 150px;
+  background-color: var(--primary-light);
+  border-radius: 50%;
+  opacity: 0.05;
+  z-index: -1;
+}
+
+/* Boutons */
+.button, button, .back-button, .add-button, .remove-button, .save-button {
+  background-color: var(--primary-color);
+  color: var(--white);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: var(--transition);
+  box-shadow: var(--shadow);
+}
+
+.button:hover, button:hover, .back-button:hover, .add-button:hover, .remove-button:hover, .save-button:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+}
+
+.button.secondary, .remove-button {
+  background-color: var(--accent-light);
+}
+
+.button.secondary:hover, .remove-button:hover {
+  background-color: var(--accent-color);
+}
+
+/* Cartes et sections */
+.section, .plat-card, .collection-item, .vignette, .image-item, .horaire-item {
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  transition: var(--transition);
+}
+
+.section:hover, .plat-card:hover, .collection-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* En-têtes */
+h1, h2, h3, h4 {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+/* Formulaires */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.form-group input:focus, .form-group textarea:focus {
+  border-color: var(--primary-color);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(237, 47, 45, 0.2);
+}
+
+/* Tableau de bord */
+.dashboard-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  text-align: center;
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+/* Gestion des plats */
+.plat-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.plat-info {
+  margin-bottom: 1rem;
+}
+
+.plat-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--border-radius);
+}
+
+.plat-prix {
+  font-weight: bold;
+  color: var(--primary-color);
+  font-size: 1.2rem;
+}
+
+/* Gestion des collections */
+.collection-item {
+  position: relative;
+}
+
+.collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+/* Gestion du contenu */
+.image-upload {
+  border: 2px dashed var(--accent-light);
+  padding: 2rem;
+  text-align: center;
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+}
+
+.image-upload:hover {
+  border-color: var(--primary-color);
+  background-color: rgba(237, 47, 45, 0.05);
+}
+
+/* Gestion des réservations */
+.email-item {
+  border-left: 4px solid var(--primary-color);
+  padding-left: 1rem;
+}
+
+.email-from {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.email-date {
+  color: var(--accent-light);
+}
+
+/* Formulaires modaux */
+.overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.form {
+  background-color: var(--white);
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Ajout d'éléments géométriques décoratifs */
+.decorative-element {
+  position: fixed;
+  z-index: -1;
+  opacity: 0.05;
+}
+
+.decorative-element.top-left {
+  top: 10%;
+  left: 5%;
+  width: 200px;
+  height: 200px;
+  background-color: var(--primary-color);
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+.decorative-element.bottom-right {
+  bottom: 10%;
+  right: 5%;
+  width: 150px;
+  height: 150px;
+  background-color: var(--primary-light);
+  border-radius: 50%;
+}
+
+/* ===== FIN DU THÈME VISUEL MIA ===== */

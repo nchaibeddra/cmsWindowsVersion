@@ -5,24 +5,12 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const basicAuth = require('express-basic-auth');
+const nodemailer = require('nodemailer');
 require('dotenv').config();
-
+const emailService = require('./emailService');
 const prisma = new PrismaClient();
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// Configuration de Nodemailer pour l'envoi d'emails
-const nodemailer = require('nodemailer');
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT,
-  secure: process.env.SMTP_SECURE === 'true', // true pour 465, false pour les autres ports
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
 
 // Configuration de multer pour gérer les uploads d'images
 const uploadDir = path.join(__dirname, 'uploads');
@@ -42,6 +30,20 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+app.use(cors());
+app.use(express.json());
+
+// Configuration de Nodemailer pour l'envoi d'emails
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: process.env.SMTP_PORT,
+  secure: process.env.SMTP_SECURE === 'true',
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
+
 // Configuration de l'authentification basique
 const adminAuth = basicAuth({
   users: {
@@ -51,14 +53,12 @@ const adminAuth = basicAuth({
   realm: 'Administration Mia'
 });
 
-// Middleware pour protéger les routes d'administration
+// Middleware pour gérer les CORS
 app.use((req, res, next) => {
-  // Autoriser les requêtes CORS pour toutes les routes
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  // Autoriser les requêtes OPTIONS (préflight)
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
@@ -66,118 +66,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// Routes publiques (sans authentification)
+// Servir les fichiers statiques publics
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-app.use('/contact', express.json());
 
-// D'abord, définissons les routes spécifiques avant le middleware static
-app.get('/dashboard', adminAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
-});
+// Servir les fichiers statiques (CSS, JS, images) pour toutes les pages
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Route pour la gestion des plats (renommée pour éviter les conflits)
-app.get('/plats-gestion', adminAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+// Routes publiques (sans authentification)
 
-// Route pour la modification de contenu
-app.get('/contenu', adminAuth, (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'contenu.html'));
-});
-
-// Redirection par défaut - DOIT être avant le middleware static
-app.get('/', adminAuth, (req, res) => {
-  res.redirect(301, '/dashboard');
-});
-
-// Servir les fichiers statiques de l'interface web (protégés)
-// Note: Ce middleware doit être placé APRÈS les routes spécifiques
-app.use('/', adminAuth, express.static(path.join(__dirname, 'public')));
-
-// Route pour vérifier le statut du serveur
-app.get('/status', (req, res) => {
-  res.json({ status: 'Serveur en cours d\'exécution', timestamp: new Date() });
-});
-
-// Routes pour les plats
-app.get('/plats', async (req, res) => {
-  try {
-    const plats = await prisma.plat.findMany();
-    res.json(plats);
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la récupération des plats' });
-  }
-});
-
-app.post('/plats', upload.single('image'), async (req, res) => {
-  try {
-    const { titre, description, prix, imageAlt } = req.body;
-    const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
-
-    const plat = await prisma.plat.create({
-      data: {
-        titre,
-        description,
-        prix: parseFloat(prix),
-        imageUrl,
-        imageAlt
-      }
-    });
-    res.status(201).json(plat);
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la création du plat' });
-  }
-});
-
-app.get('/plats/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const plat = await prisma.plat.findUnique({
-      where: { id: parseInt(id) }
-    });
-    if (!plat) {
-      return res.status(404).json({ error: 'Plat non trouvé' });
-    }
-    res.json(plat);
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la récupération du plat' });
-  }
-});
-
-app.put('/plats/:id', upload.single('image'), async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { titre, description, prix, imageAlt } = req.body;
-
-    const data = { titre, description, prix: parseFloat(prix), imageAlt };
-
-    if (req.file) {
-      data.imageUrl = `/uploads/${req.file.filename}`;
-    }
-
-    const plat = await prisma.plat.update({
-      where: { id: parseInt(id) },
-      data
-    });
-    res.json(plat);
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la mise à jour du plat' });
-  }
-});
-
-app.delete('/plats/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    await prisma.plat.delete({
-      where: { id: parseInt(id) }
-    });
-    res.status(204).end();
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la suppression du plat' });
-  }
-});
-
-// Routes pour les collections
+// Routes pour les collections (publiques)
 app.get('/collections', async (req, res) => {
   try {
     const collections = await prisma.collection.findMany({
@@ -186,18 +83,6 @@ app.get('/collections', async (req, res) => {
     res.json(collections);
   } catch (error) {
     res.status(500).json({ error: 'Erreur lors de la récupération des collections' });
-  }
-});
-
-app.post('/collections', async (req, res) => {
-  try {
-    const { nom, description } = req.body;
-    const collection = await prisma.collection.create({
-      data: { nom, description }
-    });
-    res.status(201).json(collection);
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la création de la collection' });
   }
 });
 
@@ -217,131 +102,159 @@ app.get('/collections/:id', async (req, res) => {
   }
 });
 
-app.put('/collections/:id', async (req, res) => {
+// Route pour les plats (publique)
+app.get('/plats', async (req, res) => {
   try {
-    const { id } = req.params;
-    const { nom, description } = req.body;
-    const collection = await prisma.collection.update({
-      where: { id: parseInt(id) },
-      data: { nom, description }
-    });
-    res.json(collection);
+    const plats = await prisma.plat.findMany();
+    res.json(plats);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la mise à jour de la collection' });
+    res.status(500).json({ error: 'Erreur lors de la récupération des plats' });
   }
 });
 
-app.delete('/collections/:id', async (req, res) => {
-  try {
-    const { id } = req.params;
-    await prisma.collection.delete({
-      where: { id: parseInt(id) }
-    });
-    res.status(204).end();
-  } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la suppression de la collection' });
-  }
+// Routes de contenu publiques
+const publicContentSections = ['accueil', 'contact', 'horaires', 'vignettes', 'a_propos'];
+publicContentSections.forEach(section => {
+  app.get(`/contenu/${section}`, async (req, res) => {
+    try {
+      const contenu = await prisma.contenuSite.findUnique({
+        where: { section },
+        include: {
+          vignettes: true,
+          images: true,
+          horaires: true
+        }
+      });
+      res.json(contenu);
+    } catch (error) {
+      res.status(500).json({ error: 'Erreur lors de la récupération du contenu' });
+    }
+  });
 });
 
-// Routes pour associer un plat à une collection
-app.post('/collections/:collectionId/plats/:platId', async (req, res) => {
+// Endpoint pour envoyer un email depuis le formulaire de contact
+app.post('/contact', express.json(), async (req, res) => {
   try {
-    const { collectionId, platId } = req.params;
+    const { email, name,  texte } = req.body;
 
-    // Vérifier si le plat et la collection existent
-    const plat = await prisma.plat.findUnique({
-      where: { id: parseInt(platId) }
-    });
-
-    const collection = await prisma.collection.findUnique({
-      where: { id: parseInt(collectionId) }
-    });
-
-    if (!plat || !collection) {
-      return res.status(404).json({ error: 'Plat ou collection non trouvé' });
+    if (!email || !texte) {
+      return res.status(400).json({ error: 'Email et texte sont requis' });
     }
 
-    // Ajouter le plat à la collection
-    await prisma.collection.update({
-      where: { id: parseInt(collectionId) },
-      data: {
-        plats: {
-          connect: { id: parseInt(platId) }
-        }
-      }
-    });
+    const mailOptions = {
+      id: Date.now(),
+      replyTo: email,
+      from: `"Formulaire de contact" <${process.env.SMTP_FROM}>`,
+      to: process.env.CONTACT_EMAIL,
+      subject: `Message de ${name}`,
+      text: `
+        ${texte}
+      `,
+      html: `
+      <div>
+        <div class="message">${texte.replace(/\n/g, '<br>')}</div>
+      </div>
+      `
+    };
 
-    res.status(201).json({ message: 'Plat ajouté à la collection' });
+    await transporter.sendMail(mailOptions);
+    res.status(200).json({ success: true, message: 'Email envoyé avec succès' });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Erreur lors de l\'ajout du plat à la collection' });
+    console.error('Erreur lors de l\'envoi de l\'email:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'envoi de l\'email' });
   }
 });
 
-// Routes pour dissocier un plat d'une collection
-app.delete('/collections/:collectionId/plats/:platId', async (req, res) => {
-  try {
-    const { collectionId, platId } = req.params;
+// Routes protégées (nécessitent une authentification)
+const protectedRoutes = express.Router();
+protectedRoutes.use(adminAuth);
 
-    // Vérifier si le plat et la collection existent
-    const plat = await prisma.plat.findUnique({
-      where: { id: parseInt(platId) }
-    });
-
-    const collection = await prisma.collection.findUnique({
-      where: { id: parseInt(collectionId) }
-    });
-
-    if (!plat || !collection) {
-      return res.status(404).json({ error: 'Plat ou collection non trouvé' });
-    }
-
-    // Retirer le plat de la collection
-    await prisma.collection.update({
-      where: { id: parseInt(collectionId) },
-      data: {
-        plats: {
-          disconnect: { id: parseInt(platId) }
-        }
-      }
-    });
-
-    res.status(204).end();
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Erreur lors de la suppression du plat de la collection' });
-  }
-});
-
-// Route pour le tableau de bord (page d'accueil de l'admin)
-app.get('/dashboard', adminAuth, (req, res) => {
+// Routes d'administration protégées
+protectedRoutes.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
-// Route par défaut redirige vers le tableau de bord
-app.get('/', adminAuth, (req, res) => {
-  res.redirect('/dashboard');
+protectedRoutes.get('/plats-gestion', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Routes pour gérer le contenu du site
-app.get('/contenu/:section', async (req, res) => {
+protectedRoutes.get('/contenu', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'contenu.html'));
+});
+
+protectedRoutes.get('/reservations', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'reservations.html'));
+});
+
+// Routes API protégées
+protectedRoutes.use('/plats', require('./routes/plats'));
+
+// Endpoint pour récupérer les emails de réservation
+protectedRoutes.get('/emails/reservations', async (req, res) => {
   try {
-    const { section } = req.params;
-    const contenu = await prisma.contenuSite.findUnique({
-      where: { section },
-      include: {
-        vignettes: true,
-        images: true,
-        horaires: true
-      }
-    });
-    res.json(contenu);
+    console.log('Tentative de récupération des emails...');
+    const emails = await emailService.getEmailsFrom(process.env.RESERVATION_EMAIL || 'resa@mia-restaurant.fr', 100);
+    console.log(`Nombre d'emails récupérés: ${emails.length}`);
+    res.json(emails);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur lors de la récupération du contenu' });
+    console.error('Erreur détaillée lors de la récupération des emails:', error);
+    res.status(500).json({
+      error: 'Erreur lors de la récupération des emails',
+      details: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+    });
+  }
+});
+protectedRoutes.post('/emails/reply', async (req, res) => {
+  try {
+      const { to, subject, message, originalUid } = req.body;
+
+      if (!to || !message) {
+          return res.status(400).json({ error: 'Destinataire et message sont requis' });
+      }
+
+      // Utiliser votre service d'email pour envoyer la réponse
+      const emailService = require('./emailService');
+      await emailService.sendReply(to, subject, message);
+
+      // Optionnel: Marquer l'email original comme répondu
+      if (originalUid) {
+          await emailService.markAsReplied(originalUid);
+      }
+
+      res.status(200).json({ success: true });
+  } catch (error) {
+      console.error('Erreur lors de l\'envoi de la réponse:', error);
+      res.status(500).json({
+          error: 'Erreur lors de l\'envoi de la réponse',
+          details: error.message
+      });
   }
 });
 
-app.put('/contenu/:section', upload.fields([
+protectedRoutes.delete('/emails/:uid', async (req, res) => {
+  try {
+    const uid = Number(req.params.uid);
+
+    if (!uid) {
+      return res.status(400).json({ error: 'UID requis' });
+    }
+
+    await emailService.deleteEmailByUid(uid);
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Erreur suppression:', error);
+    res.status(500).json({
+      error: 'Erreur lors de la suppression',
+      details: error.message
+    });
+  }
+});
+
+
+// Route pour mettre à jour le contenu
+protectedRoutes.put('/contenu/:section', upload.fields([
   { name: 'imageFond', maxCount: 1 },
   { name: 'imagePizza', maxCount: 1 },
   { name: 'images', maxCount: 4 }
@@ -350,12 +263,10 @@ app.put('/contenu/:section', upload.fields([
     const { section } = req.params;
     const { titre, texte, motsCles, vignettes, horaires } = req.body;
 
-    // Gérer les images uploadées
     const imageFond = req.files['imageFond'] ? `/uploads/${req.files['imageFond'][0].filename}` : null;
     const imagePizza = req.files['imagePizza'] ? `/uploads/${req.files['imagePizza'][0].filename}` : null;
     const images = req.files['images'] ? req.files['images'].map(file => `/uploads/${file.filename}`) : [];
 
-    // Mettre à jour le contenu de la section
     const contenu = await prisma.contenuSite.update({
       where: { section },
       data: {
@@ -391,48 +302,25 @@ app.put('/contenu/:section', upload.fields([
   }
 });
 
-// Endpoint pour envoyer un email depuis le formulaire de contact
-app.post('/contact', express.json(), async (req, res) => {
-  try {
-    const { email, name, texte } = req.body;
+// Utiliser les routes protégées
+app.use('/admin', protectedRoutes);
 
-    // Validation des champs
-    if (!email || !texte) {
-      return res.status(400).json({ error: 'Email et texte sont requis' });
-    }
+// Supprimer cette ligne car les fichiers statiques sont déjà servis ci-dessus
+// app.use('/admin', adminAuth, express.static(path.join(__dirname, 'public')));
 
-    // Configuration de l'email
-    const mailOptions = {
-      from: `"Formulaire de contact" <${process.env.SMTP_FROM}>`,
-      to: process.env.CONTACT_EMAIL, // Email de destination
-      subject: `Nouveau message de contact de ${email}`,
-      text: `
-        Email: ${email}
-        Nom: ${name || 'Non fourni'}  
-        Message:
-        ${texte}
-      `,
-      html: `
-        <h3>Nouveau message de contact</h3>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Nom:</strong> ${name || 'Non fourni'}</p>
-        <p><strong>Message:</strong></p>
-        <p>${texte.replace(/\n/g, '<br>')}</p>
-      `
-    };
+// Route pour vérifier le statut du serveur
+app.get('/status', (req, res) => {
+  res.json({ status: 'Serveur en cours d\'exécution', timestamp: new Date() });
+});
 
-    // Envoi de l'email
-    await transporter.sendMail(mailOptions);
-
-    res.status(200).json({ success: true, message: 'Email envoyé avec succès' });
-  } catch (error) {
-    console.error('Erreur lors de l\'envoi de l\'email:', error);
-    res.status(500).json({ error: 'Erreur lors de l\'envoi de l\'email' });
-  }
+// Redirection par défaut vers le tableau de bord protégé
+app.get('/', (req, res) => {
+  res.redirect('/admin/dashboard');
 });
 
 // Démarrer le serveur
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur le port ${PORT}`);
-  console.log(`Accède à http://localhost:${PORT} pour utiliser l'interface de gestion.`);
+  console.log(`Accède à http://localhost:${PORT}/admin pour utiliser l'interface de gestion.`);
+  console.log(`Les routes publiques sont accessibles directement.`);
 });
